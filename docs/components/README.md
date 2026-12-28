@@ -33,12 +33,14 @@ Every component in Astro Fleet, one page each. Each page tells you what the thin
 | [TrustBar](./TrustBar.md) | A compact row of short trust signals: certifications, guarantees, a headline number. |
 | [Analytics](./Analytics.md) | Google Analytics behind a consent banner. Nothing loads and no cookie is set until the visitor agrees. |
 | [SiteSearch](./SiteSearch.md) | Search across every page of the site, using an index built at publish time. No server needed. |
+| [LanguageSwitcher](../i18n.md) | A language menu. Appears only when the page exists in more than one language. |
 
 ## Layouts
 
 | Layout | What it is |
 |---|---|
-| [BaseLayout](./BaseLayout.md) | Page wrapper |
+| [DocumentLayout](./DocumentLayout.md) | Page wrapper with no header, footer or styling, for sites that draw their own |
+| [BaseLayout](./BaseLayout.md) | Page wrapper with the shared header and footer |
 | [IndustryLayout](./IndustryLayout.md) | Page wrapper |
 | [ProductLayout](./ProductLayout.md) | Page wrapper |
 

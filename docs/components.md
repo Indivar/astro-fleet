@@ -36,6 +36,7 @@ people usually make, and the full technical reference.
 - [TrustBar](components/TrustBar.md)
 - [Analytics](components/Analytics.md)
 - [SiteSearch](components/SiteSearch.md)
+- LanguageSwitcher: see [Translating a site](i18n.md)
 
 ## Layouts
 

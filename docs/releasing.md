@@ -15,7 +15,10 @@ page exists to prevent:
 2. **Versions.** Bump the root `package.json`; `packages/shared-ui` if it
    changed; `packages/create-astro-fleet` to its next version and set
    `TEMPLATE_VERSION = 'vX.Y.Z'` in `src/init.mjs` and the default shown in
-   `src/help.mjs`.
+   `src/help.mjs`, and the default in `packages/create-astro-fleet/README.md`.
+   Then read `README.md`, `CLAUDE.md` and `docs/` for facts the release changed
+   (counts, widths, versions, file paths). A major version also updates
+   `docs/upgrading.md`.
 3. **Verify.** `bun install`, `bun run build` (every site), `bun run lint`,
    `python3 scripts/responsive-images.py --check`,
    `python3 scripts/localize-stock-images.py --check`. Grep the diff for

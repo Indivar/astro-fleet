@@ -330,7 +330,12 @@ The build turns every `<img src="/images/x.jpg">` that has renditions into
 `<picture>` with AVIF and WebP `srcset`, `width`/`height` and lazy loading.
 Pages keep writing a plain `<img>`. Say how wide the slot is with
 `data-sizes` (`100vw` for a hero, `(max-width: 768px) 100vw, 33vw` for a
-three-up grid) and mark the LCP image `fetchpriority="high"`.
+three-up grid). The build loads the page's main picture and the header logo
+first, whatever the template says; `data-below-fold` opts a photo out.
+
+**Look at every cropped photo.** `object-fit: cover` crops around the centre and
+can hide the product. List the photo in `sites/<site>/image-subjects.json` and run
+`node scripts/image-subjects.mjs <site>` to keep the subject in view.
 
 **Never hotlink a stock photo.** If a page has an Unsplash or Pexels URL, run
 `python3 scripts/localize-stock-images.py acme.com` and commit what it writes.
@@ -339,7 +344,15 @@ Both checks are part of finishing: `responsive-images.py --check` and
 
 Full detail: `docs/images.md`.
 
-### 6.5 The contact form
+### 6.5 Settings Astro 7 needs
+
+Every site's `astro.config.mjs` sets `compressHTML: true` and
+`vite.build.cssTarget`. **Keep both.** Without the first, words written across two
+lines run together; without the second, older Safari loses blur effects. In CSS,
+write `-webkit-backdrop-filter` before `backdrop-filter`, or Chrome shows no blur.
+None of these faults fails the build.
+
+### 6.6 The contact form
 
 `ContactForm` is plain HTML with a honeypot (`_hp`) and two hidden status
 lines. The page owns the submit: the starter's `src/pages/contact.astro` has
@@ -581,26 +594,27 @@ npx wrangler pages deploy sites/acme.com/dist --project-name=acme-com --branch=m
 
 ```
 packages/config/       DesignTokens interface + 3 presets (CORPORATE, SAAS, WARM)
-packages/shared-ui/    24 components + 3 layouts + scripts/search-index.mjs
+packages/shared-ui/    25 components + 4 layouts + scripts/search-index.mjs
                        + src/utils/responsive-images.mjs (Astro integration)
 sites/<domain>/        one site; own astro.config, package.json, pages
 scripts/               new-site.sh, setup-infra.sh, responsive-images.py,
-                       localize-stock-images.py, image-weight.py, cf-canonical-redirects.py
+                       image-subjects.mjs, localize-stock-images.py, image-weight.py, cf-canonical-redirects.py
 infrastructure/        Docker Compose + Traefik + Caddy templates, zones.example.json
 ```
 
 ### Design tokens
 
-Defined in `packages/config/src/tokens.ts` against the `DesignTokens` interface,
+Presets are in `packages/config/src/presets.ts`, written against the `DesignTokens`
+interface in `types.ts` (import both from `@astro-fleet/config/tokens`),
 reaching CSS two ways:
 
-1. `tokensToCSSVars()` in `packages/config/src/css.ts`, called by `BaseLayout`,
+1. `tokensToCSSVars()` in `packages/config/src/css.ts`, called by `DocumentLayout`,
    injected into `:root` at build time.
 2. Each site's `global.css` `@theme` layer, for Tailwind 4.
 
 Variables: `--color-primary`, `--color-secondary`, `--color-accent`,
-`--color-bg`, `--color-text`, `--color-cta`, `--font-heading`, `--font-body`,
-`--hero-layout`, `--cta-style`, `--spacing`.
+`--color-bg`, `--color-text`, `--color-cta`, `--font-heading`, `--font-body`. Never define
+`--spacing` on `:root`: it replaces Tailwind 4's own unit.
 
 ### Per-site configuration
 
@@ -617,7 +631,7 @@ Everything in `packages/shared-ui/src/components/`:
 - Scoped `<style>` blocks. Where a component must ship global CSS, it wraps every
   rule in `:where()` so a site's own stylesheet always wins without `!important`.
 - No hardcoded content — props or named slots.
-- `loading="lazy"` on images, `aria-*` on interactive elements.
+- `loading="lazy"` on images (the build overrides it for the main picture), `aria-*` on interactive elements.
 - Import path: `@astro-fleet/shared-ui/src/components/<Name>.astro`
 
 To change a component for one site, **copy it into that site's
@@ -648,10 +662,11 @@ content passed via typed props; no global state.
 |---|---|
 | `docs/getting-started.md` | Clone to first deploy in 15 minutes |
 | `docs/adding-a-site.md` | `site-config.ts` in full, selective builds |
-| `docs/components.md` | All 24 components and 3 layouts, with props |
+| `docs/components.md` | All 25 components and 4 layouts, with props |
 | `docs/design-tokens.md` | The token system and the three presets |
 | `docs/seo-recipes.md` | OG images, llms.txt, IndexNow, canonical host, CSP, validation |
 | `docs/images.md` | Pre-generated renditions, stock photos, the checks |
+| `docs/upgrading.md` | Moving a 2.x fleet to 3.0 |
 | `docs/deployment.md` | Cloudflare, Vercel, Netlify, self-hosted |
 | `docs/adding-a-cms.md` | The Keystatic pattern and alternatives |
 | `docs/framework-integrations.md` | React/Vue/Svelte islands, view transitions |
@@ -659,9 +674,10 @@ content passed via typed props; no global state.
 
 ### Key files
 
-- `packages/config/src/tokens.ts` — presets
+- `packages/config/src/presets.ts` — presets
 - `packages/config/src/css.ts` — `tokensToCSSVars()`
-- `packages/shared-ui/src/layouts/BaseLayout.astro` — the page shell
+- `packages/shared-ui/src/layouts/DocumentLayout.astro` — the page shell without a design
+- `packages/shared-ui/src/layouts/BaseLayout.astro` — that shell plus `Header` and `Footer`
 - `packages/shared-ui/scripts/search-index.mjs` — the search index generator
 - `packages/shared-ui/src/utils/responsive-images.mjs` — the `<img>` to `<picture>` build step
 - `sites/<domain>/public/_headers` — security headers and the CSP; every external host goes here

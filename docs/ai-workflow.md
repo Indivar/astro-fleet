@@ -41,7 +41,7 @@ Multi-site Astro monorepo. Each site lives in `sites/<domain>/`.
 - Site config: `sites/<domain>/src/lib/site-config.ts`
 - Shared components: `packages/shared-ui/src/components/`
 - Shared layouts: `packages/shared-ui/src/layouts/`
-- Design tokens: `packages/config/src/tokens.ts`
+- Design tokens: `packages/config/src/presets.ts`
 
 ## Commands
 - Dev (single site): `bun run dev --filter=<domain>`
@@ -174,7 +174,7 @@ Astro resolves the workspace import automatically via the `@astro-fleet/shared-u
 - Scoped `<style>` block inside the component file (no external CSS files)
 - CSS custom properties for every color and font value — components are preset-agnostic
 - No hardcoded content — all text, links, and data come from props or named slots
-- `loading="lazy"` on all images
+- `loading="lazy"` on images; the build overrides it for the page's main picture
 - `aria-*` attributes on interactive elements
 
 ---

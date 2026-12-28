@@ -85,6 +85,11 @@ import Breadcrumb from '@astro-fleet/shared-ui/src/components/Breadcrumb.astro';
 
 **Tip:** When deploying to a custom domain, always set `baseUrl` so the JSON-LD structured data contains full URLs that Google can use.
 
+**Drawing your own trail?** `breadcrumbJsonLd(items, baseUrl)` from
+`@astro-fleet/shared-ui/src/utils/breadcrumb-jsonld.ts` returns the same structured
+data without the visible trail. Print it with
+`<script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd(items, 'https://acme.com'))} />`.
+
 **CSS variables consumed:** `--color-accent`, `--font-body`
 
 ---

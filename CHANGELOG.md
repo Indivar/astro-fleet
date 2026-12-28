@@ -16,6 +16,20 @@ new projects silently scaffold from the previous version.
 
 ---
 
+## [Unreleased]
+
+### Documentation
+
+- **New: `docs/upgrading.md`**, the steps from 2.x to 3.0.
+- **New: the `2.x` branch**, for projects that stay on Astro 6. The README says which
+  branch and which CLI version to use for each.
+- README, `CLAUDE.md`, the component index and the CLI README now match 3.0: image
+  widths, `image-subjects.mjs`, `DocumentLayout`, `breadcrumbJsonLd()`, the two
+  `astro.config.mjs` settings, component counts and where presets live.
+- The docs say to install with Bun. `npm install` does not support this workspace.
+
+---
+
 ## [3.0.0] — 2026-12-28
 
 Astro 7, images that load sooner, and a page shell without the design. It needs a
