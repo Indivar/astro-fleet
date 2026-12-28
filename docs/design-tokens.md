@@ -4,7 +4,7 @@ Design tokens are typed constants that define a site's visual identity — color
 
 ## The DesignTokens interface
 
-Defined in `packages/config/src/tokens.ts`:
+Defined in `packages/config/src/types.ts`:
 
 ```ts
 export interface DesignTokens {
@@ -140,7 +140,7 @@ The variables in `global.css` set the baseline. The `tokensToCSSVars()` injectio
 
 ## Creating a custom preset
 
-Add a new export to `packages/config/src/tokens.ts` (or define it inline in your site):
+Add a new export to `packages/config/src/presets.ts` (or define it inline in your site):
 
 ```ts
 import type { DesignTokens } from '@astro-fleet/config';

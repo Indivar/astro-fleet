@@ -82,11 +82,11 @@ import FAQ from '@astro-fleet/shared-ui/src/components/FAQ.astro';
     },
     {
       question: 'Can I use a custom colour palette?',
-      answer: 'Yes. Create a new DesignTokens object in packages/config/src/tokens.ts (or in your site\'s config) and pass it to BaseLayout via the designTokens prop. All components read from CSS custom properties, so they adapt automatically.',
+      answer: 'Yes. Create a new DesignTokens object in packages/config/src/presets.ts (or in your site\'s config) and pass it to BaseLayout via the designTokens prop. All components read from CSS custom properties, so they adapt automatically.',
     },
     {
       question: 'Do components require client-side JavaScript?',
-      answer: 'Almost none. 20 of 24 components are pure CSS. HeroSlider and TestimonialSlider carry a small inline script for carousel navigation, and SiteSearch and Analytics load nothing until the visitor uses them.',
+      answer: 'Almost none. 20 of 25 components are pure CSS. HeroSlider and TestimonialSlider carry a small inline script for carousel navigation, and SiteSearch and Analytics load nothing until the visitor uses them.',
     },
   ]}
 />

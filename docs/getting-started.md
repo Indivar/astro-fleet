@@ -15,6 +15,9 @@ git clone https://github.com/indivar/astro-fleet.git
 cd astro-fleet
 ```
 
+This is version 3, on Astro 7. To stay on Astro 6, add `--branch 2.x` to the clone
+command. See [which version to use](upgrading.md#you-do-not-have-to-upgrade-today).
+
 ## 2. Install dependencies
 
 ```bash

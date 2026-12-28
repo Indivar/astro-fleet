@@ -13,6 +13,11 @@ Site-wide search, consent-gated analytics and full SEO are built in and **off by
 default** — each is one instruction away. Responsive images are on: write a
 plain `<img>`, ship `<picture>` with AVIF and WebP.
 
+**New in 3.0:** Astro 7, photos that load sooner and keep their subject in frame,
+and a page shell for sites that draw their own header and footer. Coming from 2.x?
+Read [Upgrading](docs/upgrading.md). Everything else is in the
+[changelog](CHANGELOG.md).
+
 **Built for AI-driven development.** The structure, typed props and single-file
 site config exist so an AI assistant can work in this repo without guessing.
 Tested extensively with [Claude Code](https://claude.ai/claude-code); works with
@@ -47,14 +52,16 @@ human-readable walkthrough, with the exact sentences to type at each step.
 ### With the CLI
 
 ```bash
-bunx create-astro-fleet         # or: npm create astro-fleet
+bunx create-astro-fleet         # or: bun create astro-fleet
 cd my-astro-fleet
 bun install
 bun run dev
 ```
 
 Prompts for a target directory, first-site domain and design preset. Use
-`--domain` and `--preset` to skip them.
+`--domain` and `--preset` to skip them. If you start it with `npm create
+astro-fleet`, install with `bun install`: the workspace needs Bun, and
+`npm install` fails.
 
 ### By hand
 
@@ -69,6 +76,21 @@ bun run dev          # starter site at localhost:4321
 deploy, and it is free. Python 3 with Pillow is the one extra, and only on the
 machine that adds photos: it writes the image renditions that get committed.
 The build needs nothing beyond Bun.
+
+### Which version
+
+| | Astro Fleet 3 | Astro Fleet 2 |
+|---|---|---|
+| Astro | 7 | 6 |
+| Node | 22.23.4 or newer | 22.12 or newer |
+| Branch | `main` | `2.x` |
+| New project | `bunx create-astro-fleet` | `bunx create-astro-fleet@0.5.2` |
+| Clone | `git clone https://github.com/Indivar/astro-fleet.git` | `git clone --branch 2.x https://github.com/Indivar/astro-fleet.git` |
+
+**Use 3 for anything new.** Your existing project is your own copy, so this
+release changes nothing in it. Do not merge `main` into a 2.x project to update
+it: follow [Upgrading](docs/upgrading.md) when you are ready. New work goes into
+`main`, and 2.x stays on Astro 6 without the security fixes in 3.0.
 
 ---
 
@@ -97,9 +119,10 @@ npx wrangler pages deploy sites/acme.com/dist \
   --project-name=acme-com --branch=main
 
 # Images (Python 3 + Pillow, once per new photo; renditions are committed)
-python3 scripts/responsive-images.py acme.com         # AVIF + WebP at 4 widths
+python3 scripts/responsive-images.py acme.com         # AVIF + WebP, up to 8 widths
 python3 scripts/localize-stock-images.py acme.com     # bring Unsplash/Pexels hotlinks in-house
 python3 scripts/responsive-images.py --check          # no large image without srcset
+node scripts/image-subjects.mjs acme.com              # keep each photo's subject in frame
 python3 scripts/image-weight.py                       # bytes per page, before vs after
 
 # One canonical host per zone (apex -> www or the reverse)
@@ -114,6 +137,7 @@ python3 scripts/cf-canonical-redirects.py --check
 | `scripts/new-site.sh` | Copies the starter into `sites/<domain>` and applies a preset |
 | `scripts/setup-infra.sh` | Generates the Caddyfile and `.env` for the self-hosted stack |
 | `scripts/responsive-images.py` | Writes AVIF and WebP renditions plus a manifest into `public/images/_r/`; `--check` fails the build on a large image without `srcset` |
+| `scripts/image-subjects.mjs` | Works out how each photo listed in a site's `image-subjects.json` is framed, so a crop never hides its subject |
 | `scripts/localize-stock-images.py` | Downloads hotlinked Unsplash and Pexels photos, writes WebP, rewrites the URLs; `--check` fails on any remaining hotlink |
 | `scripts/image-weight.py` | Per-page image bytes at 375 and 1440 px, from the built HTML |
 | `scripts/cf-canonical-redirects.py` | One 301 rule per Cloudflare zone from `infrastructure/zones.json`; `--check` verifies with HEAD requests |
@@ -171,15 +195,16 @@ build-time validation.
 On by default. Drop a photo in `public/images/`, run
 `python3 scripts/responsive-images.py <site>` once, commit the renditions.
 Every `<img>` in the built HTML that has them becomes `<picture>` with AVIF
-and WebP `srcset`, `width`/`height` and lazy loading. Nothing is generated at
-build time and nothing is resized on request. [Images](docs/images.md) has the
+and WebP `srcset`, `width`/`height` and lazy loading, except the page's main
+picture and the header logo, which load straight away. Every rendition has a
+weight limit. Nothing is generated at build time and nothing is resized on request. [Images](docs/images.md) has the
 per-image controls and the two checks.
 
 ---
 
 ## What's included
 
-- **24 shared components + 3 layouts** — header, footer, SEO head, CTA blocks,
+- **25 shared components + 4 layouts** — header, footer, SEO head, CTA blocks,
   cards, forms, testimonials, breadcrumbs, pricing tables, FAQ accordions, team
   grids, timelines, hero sliders, section dividers, comparison tables, search
   and analytics. Typed props, CSS-variable theming, zero JS unless a component
@@ -190,8 +215,8 @@ per-image controls and the two checks.
 - **Site scaffolder** — `bunx create-astro-fleet` or `./scripts/new-site.sh`,
   wiring config, styles and the build pipeline.
 - **Search and analytics**, as above.
-- **Responsive images, pre-generated** — AVIF and WebP at four widths, written
-  once by a script and committed; the build rewrites `<img>` to `<picture>`.
+- **Responsive images, pre-generated** — AVIF and WebP at up to eight widths,
+  each with a weight limit, written once by a script and committed; the build rewrites `<img>` to `<picture>`.
   Two checks fail on a large image without `srcset` or a stock-photo hotlink.
 - **Security headers with an enforced CSP** in the starter's `_headers`, with
   the placeholders for the form endpoint and analytics marked, and a script
@@ -452,6 +477,7 @@ If you ship a site with Astro Fleet, open a PR adding it here.
 
 **Shipping**
 
+- [Upgrading from 2.x](docs/upgrading.md) — the steps from an earlier version to 3.0
 - [SEO Recipes](docs/seo-recipes.md) — OG images, `llms.txt`, IndexNow, canonical host, CSP, validation
 - [Images](docs/images.md) — pre-generated renditions, stock-photo localisation, the checks
 - [Deployment](docs/deployment.md) — Cloudflare Pages, Vercel, Netlify, self-hosted, security headers
@@ -473,4 +499,4 @@ MIT. Use it for anything. See [LICENSE](LICENSE).
 
 Built by [Indivar Software Solutions](https://indivar.com), a software company
 in India and New Zealand. We use Astro Fleet to run our own portfolio of company
-websites — the seven listed above.
+websites — the ones listed above.

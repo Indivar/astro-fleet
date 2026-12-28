@@ -7,10 +7,14 @@ Scaffold an [Astro Fleet](https://github.com/indivar/astro-fleet) monorepo, or a
 Bootstrap a new fleet (interactive):
 
 ```bash
-npm create astro-fleet
-# or
 bunx create-astro-fleet
+# or
+bun create astro-fleet
 ```
+
+**Requires** [Bun](https://bun.sh) and Node 22.23.4 or newer. `npm create astro-fleet`
+also creates the project, but the workspace needs Bun: answer no to installing,
+then run `bun install` in the new folder.
 
 Add a site to the current fleet:
 
@@ -22,6 +26,14 @@ Non-interactive:
 
 ```bash
 bunx create-astro-fleet ./my-fleet --domain acme.com --preset saas
+```
+
+## Staying on Astro 6
+
+This version creates an Astro 7 fleet. For the previous version, on Astro 6:
+
+```bash
+bunx create-astro-fleet@0.5.2
 ```
 
 ## Commands
@@ -42,14 +54,14 @@ bunx create-astro-fleet ./my-fleet --domain acme.com --preset saas
 
 ### `init`
 
-- `--template <source>` — giget source, default `github:indivar/astro-fleet#v2.4.0` (pinned to a specific fleet release tag; bumped inside the CLI when a new template ships)
+- `--template <source>` — giget source, default `github:indivar/astro-fleet#v3.0.0` (pinned to a specific fleet release tag; bumped inside the CLI when a new template ships)
 - `--domain <name>` — skip the first-site domain prompt
 - `--preset <name>` — skip the preset prompt
 - `--keep-demos` — keep the three demo sites as reference
 - `--install` — install dependencies after scaffold without prompting
 - `--no-install` — skip dependency install without prompting
 
-When neither `--install` nor `--no-install` is passed, the CLI asks interactively. The package manager is auto-detected from `npm_config_user_agent` (so `bunx create-astro-fleet` uses Bun, `npm create astro-fleet` uses npm, etc.), falling back to Bun.
+When neither `--install` nor `--no-install` is passed, the CLI asks interactively. The package manager is auto-detected from `npm_config_user_agent` (so `bunx create-astro-fleet` uses Bun), falling back to Bun. Only Bun is tested; `npm install` does not support this workspace.
 
 ### `add`
 
