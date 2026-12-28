@@ -8,7 +8,7 @@ Three deployment paths are supported. All of them consume the same static output
 
 - **Bun** — [bun.sh](https://bun.sh)
 - **Git**
-- **Node.js 18+**
+- **Node.js 22.23.4+**
 - A working build: `bun run build --filter=<domain>` completes without errors
 
 ---

@@ -1,6 +1,6 @@
 {
   "name": "create-astro-fleet",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "Scaffold a new Astro Fleet monorepo or add a site to an existing one.",
   "license": "MIT",
   "author": "Indivar Software Solutions (https://github.com/indivar)",
@@ -30,11 +30,11 @@
   },
   "homepage": "https://github.com/indivar/astro-fleet/tree/main/packages/create-astro-fleet#readme",
   "engines": {
-    "node": ">=18.20.0"
+    "node": ">=22.23.4"
   },
   "dependencies": {
     "@clack/prompts": "^0.9.1",
-    "giget": "^1.2.3",
+    "giget": "^3.3.2",
     "picocolors": "^1.1.1"
   }
 }

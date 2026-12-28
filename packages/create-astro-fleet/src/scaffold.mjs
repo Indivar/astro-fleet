@@ -94,8 +94,12 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://www.${domain}',
   integrations: [sitemap()],
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss()],
+    build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'] },
+  },
   output: 'static',
+  compressHTML: true,
   fonts: [
     {
       provider: fontProviders.google(),

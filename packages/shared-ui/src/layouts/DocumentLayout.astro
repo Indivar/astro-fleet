@@ -1,0 +1,257 @@
+---
+/**
+ * DocumentLayout: the technical shell of a page, with no design in it.
+ *
+ * It owns the parts every page needs and no visitor sees as "the look":
+ * the SEO head (title, description, canonical, Open Graph, JSON-LD), the
+ * design-token custom properties, a small CSS reset, a visible keyboard focus
+ * ring, a skip link to the main content and the <main> landmark.
+ *
+ * It draws no header, footer, navigation, sections or colours of its own.
+ * BaseLayout is DocumentLayout plus the shared Header and Footer; a site with
+ * its own design uses DocumentLayout directly and fills the slots:
+ *
+ *   <DocumentLayout title="..." description="..." siteName="...">
+ *     <MyHeader slot="header" />
+ *     ...page content (inside <main id="main-content">)...
+ *     <MyFooter slot="footer" />
+ *   </DocumentLayout>
+ *
+ * Slots: default (inside <main>), "head" (end of <head>), "header" (before
+ * <main>), "footer" (after <main>), "footer-scripts" (end of <body>).
+ */
+import SEOHead from '../components/SEOHead.astro';
+import type { DesignTokens } from '@astro-fleet/config';
+import { tokensToCSSVars } from '@astro-fleet/config/css';
+
+export interface Props {
+  /** Page title for SEO */
+  title: string;
+  /** Meta description for SEO */
+  description: string;
+  /** Site name used in the title suffix, og:site_name and the auto JSON-LD */
+  siteName?: string;
+  /** Language of the page, for <html lang>. Default 'en'. */
+  lang?: string;
+  /** Open Graph locale, e.g. 'en_IN'. Default 'en_US'. */
+  locale?: string;
+  /** @deprecated Ignored by search engines; accepted for compatibility. */
+  keywords?: string[];
+  /** Extra JSON-LD nodes, merged into the page's @graph */
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
+  /** Canonical URL for the page (default: Astro.site + pathname) */
+  canonicalUrl?: string;
+  /** Open Graph image URL */
+  ogImage?: string;
+  /** Alt text for og:image (defaults to page title) */
+  ogImageAlt?: string;
+  /** og:type: 'website' (default), 'article', etc. */
+  ogType?: string;
+  /** Twitter handle, with or without @ */
+  twitterHandle?: string;
+  /** Emits noindex and suppresses canonical */
+  noindex?: boolean;
+  /** RSS feed URL to advertise via <link rel="alternate"> */
+  rssUrl?: string;
+  /** Favicon path (default '/favicon.svg') and MIME type */
+  faviconHref?: string;
+  faviconType?: string;
+  /** Logo URL for Organization.logo in the auto JSON-LD */
+  logoUrl?: string;
+  /** Social profile URLs for Organization.sameAs */
+  sameAs?: string[];
+  /** Skip auto-generated WebSite/Organization JSON-LD */
+  skipAutoJsonLd?: boolean;
+  /** Design tokens written as CSS custom properties on :root */
+  designTokens?: DesignTokens;
+  /** Text of the skip link (translate it for non-English pages) */
+  skipLinkText?: string;
+  /** Body class */
+  bodyClass?: string;
+  /** Theme preference, written as a body class theme-<value> */
+  theme?: 'light' | 'dark';
+}
+
+const {
+  title,
+  description,
+  siteName,
+  lang = 'en',
+  locale,
+  keywords,
+  structuredData,
+  canonicalUrl,
+  ogImage,
+  ogImageAlt,
+  ogType,
+  twitterHandle,
+  noindex,
+  rssUrl,
+  faviconHref,
+  faviconType,
+  logoUrl,
+  sameAs,
+  skipAutoJsonLd,
+  designTokens,
+  skipLinkText = 'Skip to main content',
+  bodyClass = '',
+  theme = 'light',
+} = Astro.props;
+
+const cssVars = designTokens ? tokensToCSSVars(designTokens) : '';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <SEOHead
+      title={title}
+      description={description}
+      keywords={keywords}
+      structuredData={structuredData}
+      canonicalUrl={canonicalUrl}
+      ogImage={ogImage}
+      ogImageAlt={ogImageAlt}
+      ogType={ogType}
+      locale={locale}
+      twitterHandle={twitterHandle}
+      noindex={noindex}
+      rssUrl={rssUrl}
+      faviconHref={faviconHref}
+      faviconType={faviconType}
+      siteName={siteName}
+      logoUrl={logoUrl}
+      sameAs={sameAs}
+      skipAutoJsonLd={skipAutoJsonLd}
+    />
+    {/* CSS vars from tokensToCSSVars(). Token values must come from trusted
+        config, never straight from user input: they are written into a <style>. */}
+    {cssVars && (
+      <style set:html={`:root { ${cssVars} }`} />
+    )}
+    <style is:global>
+      @layer base {
+        /* ===== CSS Reset & Base ===== */
+        *,
+        *::before,
+        *::after {
+          box-sizing: border-box;
+        }
+
+        * {
+          margin: 0;
+        }
+
+        html {
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+          text-rendering: optimizeLegibility;
+        }
+
+        /* Smooth in-page scrolling only for visitors who have not asked the
+           system to reduce motion. */
+        @media (prefers-reduced-motion: no-preference) {
+          html {
+            scroll-behavior: smooth;
+          }
+        }
+
+        body {
+          font-family: var(--font-body, system-ui, -apple-system, sans-serif);
+          color: var(--color-text, #1e293b);
+          background-color: var(--color-background, #ffffff);
+          line-height: 1.6;
+          min-height: 100vh;
+          display: flex;
+          flex-direction: column;
+        }
+
+        img,
+        picture,
+        video,
+        canvas,
+        svg {
+          display: block;
+          max-width: 100%;
+        }
+
+        input,
+        button,
+        textarea,
+        select {
+          font: inherit;
+        }
+
+        p,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+          overflow-wrap: break-word;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+          font-family: var(--font-heading, 'Inter', sans-serif);
+          line-height: 1.2;
+        }
+
+        a {
+          color: inherit;
+        }
+
+        /* ===== Focus Visible ===== */
+        :focus-visible {
+          outline: 2px solid var(--color-accent, #00d4ff);
+          outline-offset: 2px;
+        }
+
+        /* ===== Main Content ===== */
+        main {
+          flex: 1;
+        }
+      }
+
+      @layer components {
+        /* ===== Skip Link ===== */
+        .skip-link {
+          position: absolute;
+          top: -100%;
+          left: 1rem;
+          padding: 0.75rem 1.5rem;
+          background: var(--color-accent, #00d4ff);
+          color: var(--color-primary, #0a0f1a);
+          font-weight: 600;
+          border-radius: 0 0 0.5rem 0.5rem;
+          z-index: 9999;
+          text-decoration: none;
+          transition: top 0.2s ease;
+        }
+
+        .skip-link:focus {
+          top: 0;
+        }
+      }
+    </style>
+    <slot name="head" />
+  </head>
+  <body class={`theme-${theme} ${bodyClass}`}>
+    <a href="#main-content" class="skip-link">{skipLinkText}</a>
+
+    <slot name="header" />
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <slot name="footer" />
+
+    <slot name="footer-scripts" />
+  </body>
+</html>

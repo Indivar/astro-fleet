@@ -1,11 +1,14 @@
 {
   "name": "@astro-fleet/shared-ui",
-  "version": "1.3.2",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "exports": {
     "./src/*": "./src/*",
     "./utils/*": "./src/utils/*",
     "./scripts/*": "./scripts/*"
+  },
+  "dependencies": {
+    "@astro-fleet/config": "workspace:*"
   }
 }

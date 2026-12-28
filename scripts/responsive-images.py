@@ -4,7 +4,7 @@ Pre-generate responsive renditions for every raster image a site serves.
 
 For each photo under sites/<site>/public (jpg/jpeg/png/webp), writes
   public/images/_r/<slug>-<w>.avif  and  <slug>-<w>.webp
-at widths 480 / 768 / 1200 / 1920 (never upscaled), plus a manifest at
+at widths 160 / 320 / 480 / 640 / 768 / 960 / 1200 / 1920 (never upscaled), plus a manifest at
   public/images/_r/manifest.json   { "/images/foo.jpg": {w,h,widths,formats,alpha} }
 The originals stay where they are (they remain the <img src> fallback).
 The shared Astro integration (packages/shared-ui/src/utils/responsive-images.mjs)
@@ -15,8 +15,7 @@ Renditions are committed, so nothing is generated at build or request time.
 Re-running only produces missing files; delete public/images/_r to rebuild.
 
 Skipped on purpose: SVG/GIF/ICO, anything under _r/, social/OG images
-(og-*.{jpg,png}, */og/*), favicons and files narrower than 320 px (icons, logos
-at their display size). Images with transparency get WebP only (AVIF alpha is
+(og-*.{jpg,png}, */og/*), favicons and files narrower than 80 px. Images with transparency get WebP only (AVIF alpha is
 fine too but WebP keeps the tooling simple and the files are small).
 
 Requires Python 3 and Pillow 10+ (`pip install pillow`). Pillow's AVIF
@@ -31,14 +30,31 @@ import json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WIDTHS = (480, 768, 1200, 1920)
+WIDTHS = (160, 320, 480, 640, 768, 960, 1200, 1920)
 Q_WEBP, Q_AVIF = 80, 55
-MIN_SOURCE_W = 320
+MIN_SOURCE_W = 80
+# Most a rendition may weigh, by width. A busy photo that comes out heavier is
+# saved again at a lower quality, a step at a time, down to the floor.
+BUDGET = ((480, 45_000), (768, 70_000), (1200, 110_000), (1920, 150_000))
+FLOOR = {"webp": 56, "avif": 36}
 SKIP_RE = re.compile(r"(^|/)(og[-_.]|og/|favicon|apple-touch|icon-|icons?/|_r/|maskable)", re.I)
 
 
 def slug(rel: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", rel.lower().rsplit(".", 1)[0]).strip("-")
+
+
+def save(im: Image.Image, dst: Path, fmt: str, width: int) -> None:
+    limit = next(b for w, b in BUDGET if width <= w)
+    q = Q_WEBP if fmt == "webp" else Q_AVIF
+    while True:
+        if fmt == "webp":
+            im.save(dst, "WEBP", quality=q, method=6)
+        else:
+            im.save(dst, "AVIF", quality=q, speed=6)
+        if dst.stat().st_size <= limit or q <= FLOOR[fmt]:
+            return
+        q = max(q - 6, FLOOR[fmt])
 
 
 def process_site(site: str) -> None:
@@ -73,6 +89,10 @@ def process_site(site: str) -> None:
         widths = sorted(set(widths))
         formats = ["webp"] if alpha else ["avif", "webp"]
         s = slug(rel.lstrip("/"))
+        # photo.jpg and photo.webp can be two different pictures with one slug.
+        # Sharing it would serve the wrong one, so the later file gets its own.
+        if any(o != rel and m["slug"] == s and (pub / o.lstrip("/")).exists() and o < rel for o, m in manifest.items()):
+            s = f"{s}-{p.suffix.lower().lstrip('.')}"
         base = im.convert("RGBA" if alpha else "RGB")
         for tw in widths:
             r = base.copy()
@@ -82,10 +102,7 @@ def process_site(site: str) -> None:
                 dst = out / f"{s}-{tw}.{fmt}"
                 if dst.exists():
                     continue
-                if fmt == "webp":
-                    r.save(dst, "WEBP", quality=Q_WEBP, method=6)
-                else:
-                    r.save(dst, "AVIF", quality=Q_AVIF, speed=6)
+                save(r, dst, fmt, tw)
                 made += 1
         manifest[rel] = {"slug": s, "w": w, "h": h, "widths": widths, "formats": formats, "alpha": alpha}
     if not manifest:

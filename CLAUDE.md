@@ -40,7 +40,7 @@ carried private page counts and client names in before.
 A multi-site Astro monorepo. Each site lives in `sites/<domain>/` and deploys
 independently. Shared components and design tokens live in `packages/`.
 
-**Stack:** Astro 6, Bun, Turborepo 2, Tailwind CSS 4, TypeScript strict.
+**Stack:** Astro 7, Bun, Turborepo 2, Tailwind CSS 4, TypeScript strict.
 Static-first, zero client JS by default. Fonts self-hosted via the Astro Fonts
 API — no third-party font requests at runtime.
 
@@ -57,7 +57,7 @@ Check these before doing anything else. Do not assume; run the checks.
 
 ```bash
 bun --version        # 1.1+.  Install: curl -fsSL https://bun.sh/install | bash
-node --version       # 20+.   Some tooling still shells out to node.
+node --version       # 22.23.4+. Astro 7 refuses to run on anything older.
 git --version
 python3 -c "import PIL"   # only for adding photos: pip install pillow
 ```
