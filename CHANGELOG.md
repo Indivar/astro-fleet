@@ -16,6 +16,72 @@ new projects silently scaffold from the previous version.
 
 ---
 
+## [3.0.0] — 2026-12-28
+
+Astro 7, images that load sooner, and a page shell without the design. It needs a
+newer Node, so it is a major version.
+
+### Added
+
+- **`image-subjects.json` and `scripts/image-subjects.mjs`**: mark where the subject
+  sits in a photo and every cropped slot keeps it in view. See `docs/images.md`.
+- **`shared-ui/utils/css-target.mjs`**: the browsers production CSS must work in,
+  used as `vite.build.cssTarget`. Astro 7 otherwise targets only the newest ones.
+- **`DocumentLayout`**: the SEO head, token variables, CSS reset, focus ring,
+  skip link and `<main>` landmark, with no header, footer or styling of its own.
+  For sites that draw their own chrome. Takes `lang` and a translatable
+  `skipLinkText`.
+- **`breadcrumbJsonLd()`** in `shared-ui/src/utils/breadcrumb-jsonld.ts`, so a page
+  with its own breadcrumb trail can emit the same `BreadcrumbList`.
+- `@astro-fleet/config` exports `.`, `./types` and `./presets` as well as
+  `./tokens` and `./css`.
+
+### Changed
+
+- **Upgraded to Astro 7.5.3**, with the matching React, Markdoc, sitemap, RSS and
+  check packages. It includes the security fixes made since 6.1.7.
+- **Node 22.23.4 or newer is required**, because Astro refuses to run on anything
+  older. `.nvmrc` asks for Node 24, and the CLI now declares the same minimum.
+- **`compressHTML: true` is set in every site and in both site generators.** Astro 7
+  drops the space between inline elements written on separate lines. On the starter
+  that changed enough text to withhold the Spanish pages without failing the build.
+- Dependencies refreshed. Known vulnerabilities reported by `bun audit` fell from
+  131 in 2.6.2 to 11, none critical. The CLI downloads templates with giget 3, which
+  no longer uses the vulnerable `tar` 6.
+- `create-astro-fleet` 0.6.0 pins this tag.
+- **`BaseLayout` is now `DocumentLayout` plus `Header` and `Footer`.** Pages render
+  the same markup apart from whitespace.
+- **Smooth scrolling respects reduced motion.** `scroll-behavior: smooth` now
+  applies only under `prefers-reduced-motion: no-preference`.
+- `tokensToCSSVars` has one definition, in `packages/config/src/css.ts`; the
+  copy in `shared-ui/src/utils/tokens.ts` re-exports it.
+
+### Changed: images load sooner
+
+- **A page's main picture is never lazy**, and neither is the header logo.
+- **Lazy photos use `sizes="auto"`**, phones get files up to 768 px, and logos and
+  thumbnails at most twice their shown size.
+- **Renditions come in eight widths and have a weight limit.** Run
+  `scripts/responsive-images.py --all` once after upgrading. A translation unit that
+  contains a `<picture>` gets a new key, because its placeholders are renumbered.
+- **Each generated `<source>` is `hidden`**, so a grid or flex parent no longer
+  counts it as an item.
+
+### Fixed
+
+- **Photos in fixed-height frames showed only their top.** The build's `<picture>`
+  wrapper broke `height: 100%` on the `<img>`; it is now `display: contents`.
+- Two photos that differ only in extension no longer share one set of renditions.
+- **Blur behind the header and call-to-action works in every browser on Astro 7.**
+  The standard `backdrop-filter` now follows the `-webkit-` line. In the other order
+  the minifier removed the standard one, and Chrome and Firefox showed no blur.
+- **`tokensToCSSVars` from `@astro-fleet/config/css` no longer writes
+  `--spacing`, `--hero-layout` or `--cta-style`.** On a Tailwind 4 site a
+  `--spacing: normal` on `:root` replaced Tailwind's spacing unit and broke every
+  spacing utility. It now matches the function `BaseLayout` always used.
+
+---
+
 ## [2.6.2] — 2026-09-26
 
 The phone menu stops widening every page.

@@ -24,11 +24,11 @@ implementations drift, and the Python one is thirty lines around Pillow.
 1. **Originals** stay in `sites/<site>/public/images/...`. They remain the
    `<img src>` fallback for any browser that gets none of the sources.
 2. **`python3 scripts/responsive-images.py <site>`** writes AVIF and WebP
-   renditions at 480, 768, 1200 and 1920 px (never upscaled) into
+   renditions at 160, 320, 480, 640, 768, 960, 1200 and 1920 px (never upscaled) into
    `public/images/_r/`, plus a `manifest.json` beside them recording each
    original's size and which widths exist. Images with transparency get WebP
    only. Skipped on purpose: SVG, GIF, OG and social images, favicons and icons,
-   anything narrower than 320 px. Re-running only fills gaps; delete `_r/` to
+   anything narrower than 80 px. Re-running only fills gaps; delete `_r/` to
    regenerate. `--all` does every site under `sites/`.
 3. **`responsiveImages()`** from
    `@astro-fleet/shared-ui/utils/responsive-images.mjs`, listed in each site's
@@ -65,6 +65,44 @@ All optional, on the `<img>`:
 
 The default `sizes` can be changed site-wide:
 `responsiveImages({ sizes: '(max-width: 640px) 100vw, 60vw' })`.
+
+## Keeping the subject in frame
+
+`object-fit: cover` crops around the centre of the photo, wherever the subject
+is. If a product sits low or to one side, a wide card can hide it. To fix that,
+list the photo in `sites/<site>/image-subjects.json` with the box the subject
+fills, as fractions of the photo (left, top, right, bottom):
+
+```json
+{ "frame": 1.333, "images": { "/images/pump.jpg": { "box": [0.1, 0.3, 0.9, 0.8] } } }
+```
+
+`frame` is the width / height of your card frames. Run
+`node scripts/image-subjects.mjs <site>` to work out the framing: a crop around
+the box, or the whole photo when the frame cannot hold it. Use
+`{ "whole": true }` to always show the full photo. The build step then applies
+it to every `<img>` with that `src`. `data-no-subject` leaves one image alone.
+
+## Speed: what loads first, and how big
+
+The build step does this on every page; templates rarely need to say anything.
+
+- **The main picture is never lazy.** The first content photo with little text
+  before it gets `fetchpriority="high"`. `data-below-fold` opts one out.
+- **The header logo is never lazy**, and a logo or thumbnail (a `width` or
+  `data-sizes` of 200 px or less) is offered at most twice its shown size.
+- **Lazy photos use `sizes="auto"`**, so the browser picks by the slot's real
+  width. `auto` ignores the file's own shape, so it is applied only when the
+  tag's width and height match the file. For a photo that CSS sizes to a fixed
+  frame, ask for it: `data-sizes="auto, (max-width: 640px) 92vw, 33vw"`.
+- **Phones get files up to 768 px**, about 2x.
+- **Every rendition has a weight limit** (`BUDGET` in `responsive-images.py`):
+  45 KB at 480, 70 KB at 768, 110 KB at 1200, 150 KB at 1920. A busy photo is
+  saved again at lower quality until it fits, down to a floor.
+- **No photo as a CSS background.** Use an `<img>` in a positioned box, so it is
+  sized and found early.
+- **Each `<source>` is `hidden`.** Otherwise a grid or flex parent counts it as
+  an item and gives it a column.
 
 ## Adding a photo
 

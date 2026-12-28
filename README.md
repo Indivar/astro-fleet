@@ -65,7 +65,7 @@ bun install
 bun run dev          # starter site at localhost:4321
 ```
 
-**Requires** Bun 1.1+ and Node 20+. A Cloudflare account is needed only to
+**Requires** Bun 1.1+ and Node 22.23.4+. A Cloudflare account is needed only to
 deploy, and it is free. Python 3 with Pillow is the one extra, and only on the
 machine that adds photos: it writes the image renditions that get committed.
 The build needs nothing beyond Bun.
@@ -462,7 +462,7 @@ If you ship a site with Astro Fleet, open a PR adding it here.
 
 ## Stack
 
-Astro 6 · Bun · Turborepo 2 · Tailwind CSS 4 · TypeScript · static-first, zero JS
+Astro 7 · Bun · Turborepo 2 · Tailwind CSS 4 · TypeScript · static-first, zero JS
 by default · works with React, Vue, Svelte, Solid and Preact
 
 ## License

@@ -4,7 +4,7 @@ A layout wraps a whole page: it supplies the `<head>`, the header, the footer an
 
 ---
 
-The full-page shell that every page uses. Composes `SEOHead`, `Header`, `<main>`, and `Footer`. Applies CSS custom properties from `designTokens` to `:root` at build time. Includes a global CSS reset and utility classes (`.container`, `.section`, `.section-header`).
+The full-page shell that every page uses. It is [DocumentLayout](DocumentLayout.md) plus `Header` and `Footer`. Applies CSS custom properties from `designTokens` to `:root` at build time. Includes a global CSS reset and utility classes (`.container`, `.section`, `.section-header`).
 
 **Key props (abridged — includes all SEOHead + Header + Footer props):**
 

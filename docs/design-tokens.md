@@ -91,23 +91,24 @@ Defined in `packages/config/src/css.ts`:
 
 ```ts
 export function tokensToCSSVars(tokens: DesignTokens): string {
-  return [
-    `  --color-primary: ${tokens.colors.primary};`,
-    `  --color-secondary: ${tokens.colors.secondary};`,
-    `  --color-accent: ${tokens.colors.accent};`,
-    `  --color-background: ${tokens.colors.background};`,
-    `  --color-text: ${tokens.colors.text};`,
-    `  --color-cta: ${tokens.colors.cta};`,
-    `  --font-heading: ${tokens.fonts.heading};`,
-    `  --font-body: ${tokens.fonts.body};`,
-    `  --hero-layout: ${tokens.heroLayout};`,
-    `  --cta-style: ${tokens.ctaStyle};`,
-    `  --spacing: ${tokens.spacing};`,
-  ].join('\n');
+  return `
+    --color-primary: ${tokens.colors.primary};
+    --color-secondary: ${tokens.colors.secondary};
+    --color-accent: ${tokens.colors.accent};
+    --color-background: ${tokens.colors.background};
+    --color-text: ${tokens.colors.text};
+    --color-cta: ${tokens.colors.cta};
+    --font-heading: ${tokens.fonts.heading};
+    --font-body: ${tokens.fonts.body};
+  `.trim();
 }
 ```
 
-It takes a `DesignTokens` object and returns a string of CSS custom property declarations. `BaseLayout` calls this function and injects the result into a `<style>` block on `:root`:
+`heroLayout`, `ctaStyle` and `spacing` are not written as variables: components
+read them in TypeScript, and a `--spacing` variable on `:root` would replace
+Tailwind 4's own `--spacing` unit and break every spacing utility.
+
+It takes a `DesignTokens` object and returns a string of CSS custom property declarations. `DocumentLayout` (and so `BaseLayout`) calls this function and injects the result into a `<style>` block on `:root`:
 
 ```astro
 {cssVars && (

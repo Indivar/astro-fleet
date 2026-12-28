@@ -1,8 +1,7 @@
 ---
-export interface BreadcrumbItem {
-  label: string;
-  href?: string;
-}
+import { breadcrumbJsonLd, type BreadcrumbItem } from '../utils/breadcrumb-jsonld';
+
+export type { BreadcrumbItem };
 
 export interface Props {
   items: BreadcrumbItem[];
@@ -11,17 +10,7 @@ export interface Props {
 
 const { items, baseUrl = '' } = Astro.props;
 
-// Generate BreadcrumbList JSON-LD structured data
-const breadcrumbSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: items.map((item, index) => ({
-    '@type': 'ListItem',
-    position: index + 1,
-    name: item.label,
-    ...(item.href ? { item: `${baseUrl}${item.href}` } : {}),
-  })),
-};
+const breadcrumbSchema = breadcrumbJsonLd(items, baseUrl);
 ---
 
 <nav class="breadcrumb" aria-label="Breadcrumb">

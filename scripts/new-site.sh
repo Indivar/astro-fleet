@@ -103,12 +103,14 @@ CSSEOF
 import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
+import { cssTarget } from '@astro-fleet/shared-ui/utils/css-target.mjs';
 
 export default defineConfig({
   site: 'https://www.$DOMAIN',
   integrations: [sitemap()],
-  vite: { plugins: [tailwindcss()] },
+  vite: { plugins: [tailwindcss()], build: { cssTarget } },
   output: 'static',
+  compressHTML: true,
   fonts: [
     {
       provider: fontProviders.google(),
@@ -166,12 +168,14 @@ CSSEOF
 import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
+import { cssTarget } from '@astro-fleet/shared-ui/utils/css-target.mjs';
 
 export default defineConfig({
   site: 'https://www.$DOMAIN',
   integrations: [sitemap()],
-  vite: { plugins: [tailwindcss()] },
+  vite: { plugins: [tailwindcss()], build: { cssTarget } },
   output: 'static',
+  compressHTML: true,
   fonts: [
     {
       provider: fontProviders.google(),

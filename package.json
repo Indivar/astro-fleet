@@ -1,6 +1,6 @@
 {
   "name": "astro-fleet",
-  "version": "2.6.2",
+  "version": "3.0.0",
   "private": true,
   "description": "Multi-site Astro monorepo starter for agencies and multi-brand companies",
   "license": "MIT",
@@ -25,6 +25,7 @@
     "setup-infra": "./scripts/setup-infra.sh"
   },
   "devDependencies": {
-    "turbo": "^2"
+    "turbo": "^2",
+    "typescript": "5.9.3"
   }
 }

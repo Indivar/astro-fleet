@@ -208,7 +208,7 @@ import Chart from '@astro-fleet/shared-interactive/components/Chart';
 
 ## Astro capabilities you can adopt
 
-Beyond framework integrations, Astro 6 has several features that work well with Astro Fleet. Here's what's available and when to use each.
+Beyond framework integrations, Astro 7 has several features that work well with Astro Fleet. Here's what's available and when to use each.
 
 ### View Transitions (page morphing)
 
@@ -349,7 +349,7 @@ export default defineConfig({
 
 ### Content Security Policy (CSP)
 
-New in Astro 6 — automatic CSP header generation to protect against XSS attacks:
+Built into Astro — automatic CSP header generation to protect against XSS attacks:
 
 ```js
 // astro.config.mjs
@@ -364,13 +364,13 @@ export default defineConfig({
 
 ### Environment Variables
 
-Astro 6 inlines `import.meta.env` values at build time. Remember that values are always strings:
+Astro inlines `import.meta.env` values at build time. Remember that values are always strings:
 
 ```js
 // Correct
 const isEnabled = import.meta.env.FEATURE_FLAG === 'true';
 
-// Incorrect (won't work as expected in Astro 6)
+// Incorrect (won't work as expected)
 const isEnabled = import.meta.env.FEATURE_FLAG; // this is a string, not boolean
 ```
 

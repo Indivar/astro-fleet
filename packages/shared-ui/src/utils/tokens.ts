@@ -1,30 +1,7 @@
 import type { DesignTokens } from '@astro-fleet/config';
 
-export function tokensToCSSVars(tokens: DesignTokens): string {
-  return `
-    --color-primary: ${tokens.colors.primary};
-    --color-secondary: ${tokens.colors.secondary};
-    --color-accent: ${tokens.colors.accent};
-    --color-background: ${tokens.colors.background};
-    --color-text: ${tokens.colors.text};
-    --color-cta: ${tokens.colors.cta};
-    --font-heading: ${tokens.fonts.heading};
-    --font-body: ${tokens.fonts.body};
-  `.trim();
-}
-
-export function tokensToCSSVarsObject(tokens: DesignTokens): Record<string, string> {
-  return {
-    'color-primary': tokens.colors.primary,
-    'color-secondary': tokens.colors.secondary,
-    'color-accent': tokens.colors.accent,
-    'color-background': tokens.colors.background,
-    'color-text': tokens.colors.text,
-    'color-cta': tokens.colors.cta,
-    'font-heading': tokens.fonts.heading,
-    'font-body': tokens.fonts.body,
-  };
-}
+// One definition, in packages/config. Re-exported so existing imports keep working.
+export { tokensToCSSVars, tokensToCSSVarsObject } from '@astro-fleet/config/css';
 
 export function getSpacingScale(spacing: DesignTokens['spacing']): {
   section: string;

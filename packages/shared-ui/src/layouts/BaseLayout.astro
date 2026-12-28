@@ -1,12 +1,11 @@
 ---
-import SEOHead from '../components/SEOHead.astro';
+import DocumentLayout from './DocumentLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Analytics from '../components/Analytics.astro';
 import type { MenuItem } from '../components/Header.astro';
 import type { FooterColumn, ContactInfo, SocialLink } from '../components/Footer.astro';
 import type { DesignTokens } from '@astro-fleet/config';
-import { tokensToCSSVars } from '../utils/tokens.js';
 
 export interface Props {
   /** Page title for SEO */
@@ -113,139 +112,35 @@ const {
   ctaText,
   ctaHref,
   bodyClass = '',
+  theme,
 } = Astro.props;
 
 const sameAs = socialLinks?.map((s) => s.url).filter(Boolean);
-
-const cssVars = designTokens ? tokensToCSSVars(designTokens) : '';
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <SEOHead
-      title={title}
-      description={description}
-      keywords={keywords}
-      structuredData={structuredData}
-      canonicalUrl={canonicalUrl}
-      ogImage={ogImage}
-      ogImageAlt={ogImageAlt}
-      ogType={ogType}
-      twitterHandle={twitterHandle}
-      noindex={noindex}
-      rssUrl={rssUrl}
-      siteName={siteName}
-      logoUrl={logoSrc}
-      sameAs={sameAs}
-      skipAutoJsonLd={skipAutoJsonLd}
-    />
-    {/* CSS vars from tokensToCSSVars() — safe because source is static TypeScript config, not user input */}
-    {cssVars && (
-      <style set:html={`:root { ${cssVars} }`} />
-    )}
+<DocumentLayout
+  title={title}
+  description={description}
+  keywords={keywords}
+  structuredData={structuredData}
+  canonicalUrl={canonicalUrl}
+  ogImage={ogImage}
+  ogImageAlt={ogImageAlt}
+  ogType={ogType}
+  twitterHandle={twitterHandle}
+  noindex={noindex}
+  rssUrl={rssUrl}
+  siteName={siteName}
+  logoUrl={logoSrc}
+  sameAs={sameAs}
+  skipAutoJsonLd={skipAutoJsonLd}
+  designTokens={designTokens}
+  bodyClass={bodyClass}
+  theme={theme}
+>
+  <Fragment slot="head">
     <style is:global>
-      @layer base {
-        /* ===== CSS Reset & Base ===== */
-        *,
-        *::before,
-        *::after {
-          box-sizing: border-box;
-        }
-
-        * {
-          margin: 0;
-        }
-
-        html {
-          -webkit-font-smoothing: antialiased;
-          -moz-osx-font-smoothing: grayscale;
-          text-rendering: optimizeLegibility;
-          scroll-behavior: smooth;
-        }
-
-        body {
-          font-family: var(--font-body, system-ui, -apple-system, sans-serif);
-          color: var(--color-text, #1e293b);
-          background-color: var(--color-background, #ffffff);
-          line-height: 1.6;
-          min-height: 100vh;
-          display: flex;
-          flex-direction: column;
-        }
-
-        img,
-        picture,
-        video,
-        canvas,
-        svg {
-          display: block;
-          max-width: 100%;
-        }
-
-        input,
-        button,
-        textarea,
-        select {
-          font: inherit;
-        }
-
-        p,
-        h1,
-        h2,
-        h3,
-        h4,
-        h5,
-        h6 {
-          overflow-wrap: break-word;
-        }
-
-        h1,
-        h2,
-        h3,
-        h4,
-        h5,
-        h6 {
-          font-family: var(--font-heading, 'Inter', sans-serif);
-          line-height: 1.2;
-        }
-
-        a {
-          color: inherit;
-        }
-
-        /* ===== Focus Visible ===== */
-        :focus-visible {
-          outline: 2px solid var(--color-accent, #00d4ff);
-          outline-offset: 2px;
-        }
-
-        /* ===== Main Content ===== */
-        main {
-          flex: 1;
-        }
-      }
-
       @layer components {
-        /* ===== Skip Link ===== */
-        .skip-link {
-          position: absolute;
-          top: -100%;
-          left: 1rem;
-          padding: 0.75rem 1.5rem;
-          background: var(--color-accent, #00d4ff);
-          color: var(--color-primary, #0a0f1a);
-          font-weight: 600;
-          border-radius: 0 0 0.5rem 0.5rem;
-          z-index: 9999;
-          text-decoration: none;
-          transition: top 0.2s ease;
-        }
-
-        .skip-link:focus {
-          top: 0;
-        }
-
         /* ===== Utility: Container ===== */
         .container {
           max-width: 1280px;
@@ -293,26 +188,24 @@ const cssVars = designTokens ? tokensToCSSVars(designTokens) : '';
       }
     </style>
     <slot name="head" />
-  </head>
-  <body class={`theme-${Astro.props.theme || 'light'} ${bodyClass}`}>
-    <a href="#main-content" class="skip-link">Skip to main content</a>
+  </Fragment>
 
-    <Header
-      navigation={navigation}
-      siteName={siteName}
-      logoSrc={logoSrc}
-      logoAlt={logoAlt}
-      search={search}
-      searchPlaceholder={searchPlaceholder}
-      showLanguages={showLanguages}
-      ctaText={ctaText}
-      ctaHref={ctaHref}
-    />
+  <Header
+    slot="header"
+    navigation={navigation}
+    siteName={siteName}
+    logoSrc={logoSrc}
+    logoAlt={logoAlt}
+    search={search}
+    searchPlaceholder={searchPlaceholder}
+    showLanguages={showLanguages}
+    ctaText={ctaText}
+    ctaHref={ctaHref}
+  />
 
-    <main id="main-content">
-      <slot />
-    </main>
+  <slot />
 
+  <Fragment slot="footer">
     <Footer
       columns={footerColumns}
       contactInfo={contactInfo}
@@ -326,7 +219,7 @@ const cssVars = designTokens ? tokensToCSSVars(designTokens) : '';
         reason: Astro tree-shakes a component that is never in the tree, but
         not one that renders nothing. */}
     {gaId && <Analytics id={gaId} policyHref={privacyHref} />}
+  </Fragment>
 
-    <slot name="footer-scripts" />
-  </body>
-</html>
+  <slot name="footer-scripts" slot="footer-scripts" />
+</DocumentLayout>

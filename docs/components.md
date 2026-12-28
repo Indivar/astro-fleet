@@ -39,6 +39,7 @@ people usually make, and the full technical reference.
 
 ## Layouts
 
+- [DocumentLayout](components/DocumentLayout.md)
 - [BaseLayout](components/BaseLayout.md)
 - [IndustryLayout](components/IndustryLayout.md)
 - [ProductLayout](components/ProductLayout.md)
